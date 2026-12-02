@@ -41,4 +41,9 @@ After applying the latest SQLite migration and starting the API and MVC app:
 These are manual verification steps, not yet recorded as passed.
 
 ## Evidence
-Record the date, commit SHA, environment, command or request, actual result, and any failure details here after execution.
+
+| Date | Commit | Environment / check | Result |
+|---|---|---|---|
+| 2026-12-02 | `d33f19e5` | GitHub Actions, Ubuntu 26.04, .NET SDK 10.0.404; restore, Release build, and test suite | Passed |
+
+Local EF migration/application, API database startup, browser workflows, AI provider request, security and accessibility checks remain unverified. Record their date, commit SHA, environment, command or request, actual result, and any failure details here after execution.
