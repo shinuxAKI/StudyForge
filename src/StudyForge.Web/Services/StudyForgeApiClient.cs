@@ -63,6 +63,29 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
     }
 
 
+
+    public async Task UpdateSubjectAsync(string accessToken, Guid subjectId, string name, string? description, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Put, $"api/subjects/{subjectId}", accessToken);
+        request.Content = JsonContent.Create(new { name, description });
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteSubjectAsync(string accessToken, Guid subjectId, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Delete, $"api/subjects/{subjectId}", accessToken);
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteQuestionSetAsync(string accessToken, Guid questionSetId, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Delete, $"api/question-sets/{questionSetId}", accessToken);
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task<IReadOnlyList<QuestionSetSummary>> GetQuestionSetsAsync(string accessToken, CancellationToken ct = default)
     {
         using var request = Authorized(HttpMethod.Get, "api/question-sets", accessToken);
