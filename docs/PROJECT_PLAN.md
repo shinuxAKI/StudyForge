@@ -1,7 +1,7 @@
 # StudyForge implementation plan
 
 ## Source of truth
-This plan follows the StudyForge project proposal. The repository records implementation evidence; a task is only marked implemented when its artifacts exist, and tested only after its checks have actually run.
+This plan follows the StudyForge project proposal. A task is marked implemented only when its artifacts exist, and tested only after its checks have actually run.
 
 ## 21-day roadmap
 1. Freeze requirements, roles, acceptance criteria, and MVP scope.
@@ -31,12 +31,16 @@ This plan follows the StudyForge project proposal. The repository records implem
 - Day 2 — Design diagrams documented in `docs/diagrams/`.
 - Day 3 — Solution scaffold and infrastructure configuration committed.
 - Day 4 — Identity registration/login, JWT, refresh-token rotation, role seeding and role policies implemented. See `docs/DAY-4-AUTHENTICATION.md`.
-- Day 5 — Subject and study-material CRUD with owner-scoped API queries implemented. See `docs/DAY-5-TO-9.md`.
-- Day 6 — Question sets, four question types and server-side validation implemented.
-- Day 7 — Persistence/API integration and scoring unit tests added; migration, full build and runtime verification are still pending.
-- Day 8 — Test attempts, answer persistence, server-side scoring and result review implemented.
-- Day 9 — Strict JSON Schema AI question generation, server-side output validation and unavailable-AI fallback path implemented.
-- Verification — Local EF migration, .NET build, tests and endpoint checks remain pending. See `docs/TESTING.md`.
+- Day 5 — Subject and study-material CRUD with owner-scoped API queries implemented.
+- Day 6 — Question-set models, four question types and server-side validation implemented; web UI now includes a manual multiple-choice set creator.
+- Day 7 — Persistence/API integration and scoring unit tests added; EF migration and local database verification remain pending.
+- Day 8 — Test attempts, answer persistence, server-side scoring and result API implemented; MVC test player and result review screens added.
+- Day 9 — Strict JSON Schema AI question generation and unavailable-AI fallback implemented; study-material cards now expose AI practice generation.
+- Day 10 — API supports multiple-choice, true/false, fill-in-blank and short-answer question records; current manual MVC builder creates multiple-choice questions, while generated sets use the AI service.
+- Day 11 — Spaced-repetition API and flashcard review screen wired together. Flashcard review persistence is now registered in the EF Core model; a migration must be generated/applied locally.
+- Day 12 — Dashboard API and MVC progress summary/recent-test screen implemented.
+- Day 16–17 — Initial MVC practice-set creation, test player, results, flashcard and dashboard screens implemented. Multi-question authoring/navigation and admin screens remain to be completed.
+- Verification — GitHub Actions build/test is running for the latest commits. Local migration, endpoint, browser, security and accessibility verification are still outstanding; see `docs/TESTING.md`.
 
 ## MVP priorities
-The first usable release prioritizes account access, private study subjects/material, generation of practice questions from supplied material, answering and scoring tests, reviewing mistakes, and flashcards. Teacher/class features, SignalR/live notifications, and advanced analytics remain optional extensions unless later requirements make them mandatory.
+The first usable release prioritizes account access, private study subjects/material, practice question creation/generation, answering and scoring tests, reviewing mistakes, and flashcards. Teacher/class features, SignalR/live notifications, and advanced analytics remain optional extensions unless later requirements make them mandatory.
