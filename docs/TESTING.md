@@ -34,7 +34,8 @@ After applying the latest SQLite migration and starting the API and MVC app:
 8. Open Progress; verify subject/material/question/test counts and average score match the data created above.
 9. Edit and delete a subject; verify its study materials are removed. Delete a question set; verify its attempts and dependent flashcard review records are removed.
 10. Attempt to access another user's subject, question set, attempt and flashcard; expect no data disclosure (404 or empty own-data response).
-11. Test the navigation and forms at desktop and mobile widths, including keyboard-only navigation.
+11. Configure the optional bootstrap administrator, log in, and verify the Admin link and aggregate overview appear. Log in as a Student and verify the Admin link is hidden and `GET /api/admin/overview` returns HTTP 403.
+12. Test the navigation and forms at desktop and mobile widths, including keyboard-only navigation.
 
 These are manual verification steps, not yet recorded as passed.
 
