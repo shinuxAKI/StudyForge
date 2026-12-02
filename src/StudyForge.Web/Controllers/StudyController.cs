@@ -100,6 +100,40 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
     }
 
+
+    [HttpGet]
+    public IActionResult CreateQuestionSet()
+    {
+        if (string.IsNullOrWhiteSpace(HttpContext.Session.GetString("AccessToken")))
+            return RedirectToAction("Login", "Account");
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, string optionA, string optionB, string optionC, string optionD, int correctOption, string? explanation, string difficulty = "Medium", CancellationToken ct = default)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var options = new[] { optionA, optionB, optionC, optionD };
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 ||
+            string.IsNullOrWhiteSpace(prompt) || prompt.Trim().Length > 1000 ||
+            options.Any(string.IsNullOrWhiteSpace) || options.Any(option => option.Length > 300) ||
+            correctOption is < 0 or > 3 || !new[] { "Easy", "Medium", "Hard" }.Contains(difficulty))
+        {
+            TempData["Error"] = "Complete the title, question, four options, and correct answer.";
+            return View();
+        }
+        try
+        {
+            await api.CreateQuestionSetAsync(token, title.Trim(), prompt.Trim(), options, correctOption, explanation, difficulty, ct);
+            TempData["Success"] = "Your practice set has been created.";
+            return RedirectToAction(nameof(QuestionSets));
+        }
+        catch (HttpRequestException) { ViewBag.Error = "Could not save the question set. Check the API connection."; return View(); }
+        catch (ApiRequestException ex) { ViewBag.Error = ex.Message; return View(); }
+    }
+
     public async Task<IActionResult> QuestionSets(CancellationToken ct)
     {
         var token = HttpContext.Session.GetString("AccessToken");
