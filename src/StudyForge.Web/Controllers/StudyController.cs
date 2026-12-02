@@ -90,4 +90,85 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Subject), new { id = subjectId });
     }
+
+    public async Task<IActionResult> Dashboard(CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { return View(await api.GetDashboardAsync(token, ct) ?? new DashboardSummary(0, 0, 0, 0, 0, 0, 0, [])); }
+        catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(new DashboardSummary(0, 0, 0, 0, 0, 0, 0, [])); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    public async Task<IActionResult> QuestionSets(CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { return View(await api.GetQuestionSetsAsync(token, ct)); }
+        catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(Array.Empty<QuestionSetSummary>()); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    public async Task<IActionResult> TakeTest(Guid id, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try
+        {
+            var test = await api.StartTestAsync(token, id, ct);
+            return test is null ? NotFound() : View(test);
+        }
+        catch (HttpRequestException) { TempData["Error"] = "Could not start this test. Check the API connection."; return RedirectToAction(nameof(QuestionSets)); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitTest(Guid attemptId, List<TestAnswerInput> answers, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try
+        {
+            await api.SubmitTestAsync(token, attemptId, answers, ct);
+            return RedirectToAction(nameof(Results), new { id = attemptId });
+        }
+        catch (HttpRequestException) { TempData["Error"] = "Could not submit your test. Check the API connection."; return RedirectToAction(nameof(QuestionSets)); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    public async Task<IActionResult> Results(Guid id, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try
+        {
+            var result = await api.GetTestResultsAsync(token, id, ct);
+            return result is null ? NotFound() : View(result);
+        }
+        catch (HttpRequestException) { TempData["Error"] = "Could not load test results."; return RedirectToAction(nameof(Dashboard)); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    public async Task<IActionResult> Flashcards(CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { return View(await api.GetFlashcardsAsync(token, true, ct) ?? new FlashcardListResponse(0, [])); }
+        catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(new FlashcardListResponse(0, [])); }
+        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReviewFlashcard(Guid id, string rating, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { await api.ReviewFlashcardAsync(token, id, rating, ct); }
+        catch (HttpRequestException) { TempData["Error"] = "Could not save your flashcard review."; }
+        catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Flashcards));
+    }
+
 }
