@@ -111,7 +111,7 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, int questionType, string? optionA, string? optionB, string? optionC, string? optionD, int correctOption, string? correctAnswer, string? explanation, string difficulty = "Medium", CancellationToken ct = default)
+    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, int questionType, string? optionA, string? optionB, string? optionC, string? optionD, int correctOption, string? correctAnswer, string? explanation, string difficulty = "Medium", int trueFalseAnswer = 0, CancellationToken ct = default)
     {
         var token = HttpContext.Session.GetString("AccessToken");
         if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
@@ -130,11 +130,12 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         else if (questionType == 2)
         {
             options = ["True", "False"];
-            if (correctOption is < 0 or > 1)
+            if (trueFalseAnswer is < 0 or > 1)
             {
                 TempData["Error"] = "Choose True or False as the correct answer.";
                 return View();
             }
+            correctOption = trueFalseAnswer;
             answer = options[correctOption];
         }
         else if (questionType is not (3 or 4) || string.IsNullOrWhiteSpace(answer) || answer.Length > 1000)
