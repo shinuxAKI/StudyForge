@@ -41,6 +41,17 @@ dotnet user-secrets set "Jwt:SigningKey" "replace-this-with-a-random-secret-at-l
 
 Never commit signing keys or share them in screenshots or logs.
 
+## Optional administrator bootstrap
+The API always creates the Student and Admin roles. To create a first administrator account, configure both bootstrap values in User Secrets before starting the API:
+
+```powershell
+dotnet user-secrets set "AdminBootstrap:Email" "admin@example.com" --project src/StudyForge.API
+dotnet user-secrets set "AdminBootstrap:Password" "Use-a-unique-strong-password" --project src/StudyForge.API
+dotnet user-secrets set "AdminBootstrap:DisplayName" "StudyForge Admin" --project src/StudyForge.API
+```
+
+The bootstrap account is created only if the email does not already exist, and the Admin role is assigned on API startup. Do not use the example password; choose a unique password and keep it private. Remove the bootstrap password secret after the first administrator has been created if you no longer need bootstrap behavior.
+
 ## Restore, build and test
 From the repository root:
 
