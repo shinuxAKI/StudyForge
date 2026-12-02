@@ -61,6 +61,8 @@ public sealed class AccountController(StudyForgeApiClient api) : Controller
     {
         HttpContext.Session.SetString("AccessToken", result.AccessToken);
         HttpContext.Session.SetString("RefreshToken", result.RefreshToken);
+        HttpContext.Session.SetString("AccessTokenExpiresAtUtc", result.AccessTokenExpiresAtUtc.ToString("O"));
+        HttpContext.Session.SetString("RefreshTokenExpiresAtUtc", result.RefreshTokenExpiresAtUtc.ToString("O"));
         HttpContext.Session.SetString("DisplayName", result.DisplayName);
         HttpContext.Session.SetString("Email", result.Email);
         HttpContext.Session.SetString("IsAdmin", result.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase) ? "true" : "false");
