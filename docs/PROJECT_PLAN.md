@@ -36,10 +36,10 @@ This plan follows the StudyForge project proposal. A task is marked implemented 
 - Day 7 — Persistence/API integration and scoring unit tests added; EF migration and local database verification remain pending.
 - Day 8 — Test attempts, answer persistence, server-side scoring and result API implemented; MVC test player and result review screens added.
 - Day 9 — Strict JSON Schema AI question generation and unavailable-AI fallback implemented; study-material cards now expose AI practice generation.
-- Day 10 — API supports multiple-choice, true/false, fill-in-blank and short-answer question records; current manual MVC builder creates multiple-choice questions, while generated sets use the AI service.
+- Day 10 — API and manual MVC creator support multiple-choice, true/false, fill-in-blank and short-answer questions; AI generation can create multi-question sets.
 - Day 11 — Spaced-repetition API and flashcard review screen wired together. Flashcard review persistence is now registered in the EF Core model; a migration must be generated/applied locally.
 - Day 12 — Dashboard API and MVC progress summary/recent-test screen implemented.
-- Day 16–17 — Initial MVC practice-set creation, test player, results, flashcard and dashboard screens implemented. Multi-question authoring/navigation and admin screens remain to be completed.
+- Day 16–17 — MVC practice-set creator, test player, results, flashcard and dashboard screens implemented. The manual builder currently creates one question per set; multi-question authoring/navigation and admin screens remain to be completed.
 - Verification — GitHub Actions build/test is running for the latest commits. Local migration, endpoint, browser, security and accessibility verification are still outstanding; see `docs/TESTING.md`.
 
 ## MVP priorities
