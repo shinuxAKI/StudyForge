@@ -1,0 +1,50 @@
+@model IReadOnlyList<StudyForge.Web.Services.StudyMaterialSummary>
+@{
+    var subject = (StudyForge.Web.Services.SubjectSummary)ViewBag.Subject;
+    ViewData["Title"] = subject.Name;
+}
+<div class="container py-5">
+    <a asp-action="Index" class="text-decoration-none small">← Back to my subjects</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-3 mb-4">
+        <div><span class="eyebrow">SUBJECT WORKSPACE</span><h1 class="fw-bold mt-2 mb-1">@subject.Name</h1><p class="text-secondary mb-0">@(string.IsNullOrWhiteSpace(subject.Description) ? "Your private study space." : subject.Description)</p></div>
+        <span class="badge text-bg-light">@Model.Count study materials</span>
+    </div>
+    @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="feature-card">
+                <h5 class="fw-bold">Add study material</h5>
+                <p class="text-secondary small">Paste your class notes, textbook extracts, or revision material here. You can use it later to build practice questions.</p>
+                <form asp-action="CreateMaterial" method="post">
+                    <input type="hidden" name="subjectId" value="@subject.Id" />
+                    <div class="mb-3"><label class="form-label" for="title">Material title</label><input class="form-control" id="title" name="title" maxlength="160" placeholder="e.g. Cell structure" required /></div>
+                    <div class="mb-3"><label class="form-label" for="content">Study content</label><textarea class="form-control" id="content" name="content" rows="10" maxlength="100000" placeholder="Paste or write your notes here..." required></textarea><div class="form-text">Maximum 100,000 characters.</div></div>
+                    <button class="btn btn-primary w-100">Save study material</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="feature-card h-100">
+                <h5 class="fw-bold mb-3">Your materials</h5>
+                @if (Model.Count == 0) {
+                    <div class="empty-state"><div class="feature-icon mx-auto mb-3">✎</div><h6>No study materials yet</h6><p class="text-secondary mb-0">Add your first set of notes using the form.</p></div>
+                } else {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var material in Model) {
+                            <article class="border rounded-3 p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="min-w-0"><h6 class="fw-bold mb-1">@material.Title</h6><p class="small text-secondary mb-2">Added @material.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy")</p></div>
+                                    <form asp-action="DeleteMaterial" method="post" onsubmit="return confirm('Delete this study material?');">
+                                        <input type="hidden" name="id" value="@material.Id" /><input type="hidden" name="subjectId" value="@subject.Id" />
+                                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                                <details><summary class="small fw-semibold">Read notes</summary><div class="small text-secondary mt-2" style="white-space:pre-wrap">@material.Content</div></details>
+                            </article>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
