@@ -96,6 +96,14 @@ The API URL used by the web project is configured in `src/StudyForge.Web/appsett
 5. Use Progress to see activity and Flashcards to review due questions.
 
 ## Configuration notes
-AI question generation requires a compatible provider endpoint/model configured through User Secrets or environment variables. Keep provider credentials out of source control. If AI is not configured, manual question sets and test workflows remain available.
+AI question generation requires a compatible chat-completions endpoint, model name, and API key. Configure all three with User Secrets (replace the example values with the provider details for your account):
+
+```powershell
+dotnet user-secrets set "AI:Endpoint" "https://your-provider.example/v1/chat/completions" --project src/StudyForge.API
+dotnet user-secrets set "AI:Model" "your-model-name" --project src/StudyForge.API
+dotnet user-secrets set "AI:ApiKey" "your-secret-api-key" --project src/StudyForge.API
+```
+
+Keep provider credentials out of source control. If AI is not configured or the provider is unavailable, manual question sets and test workflows remain available.
 
 See [DAY-4-AUTHENTICATION.md](DAY-4-AUTHENTICATION.md) for authentication details and [TESTING.md](TESTING.md) for verification steps.
