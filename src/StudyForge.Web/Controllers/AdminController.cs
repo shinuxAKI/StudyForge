@@ -7,8 +7,8 @@ public sealed class AdminController(StudyForgeApiClient api) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        if (HttpContext.Session.GetString("AccessToken") is not { Length: > 0 } token)
-            return RedirectToAction("Login", "Account");
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
         if (!string.Equals(HttpContext.Session.GetString("IsAdmin"), "true", StringComparison.OrdinalIgnoreCase))
             return Forbid();
 
