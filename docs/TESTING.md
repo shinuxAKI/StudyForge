@@ -25,17 +25,18 @@ This file records checks to execute against a local .NET 10 environment. Do not 
 After applying the latest SQLite migration and starting the API and MVC app:
 
 1. Register and log in; verify the workspace loads.
-2. Create a subject, open its clickable tile, add notes, read them, and delete a material.
-3. Create a manual set with multiple questions using multiple-choice, true/false, fill-in-the-blank and short-answer types; verify each choice question has exactly one correct option.
-4. Open Practice and start the set; verify all questions are rendered and correct answers are not exposed before submission.
-5. Submit answers; verify the score is calculated server-side and the result page shows each prompt, the submitted answer, correctness, and expected answer for mistakes.
-6. Configure an AI provider, generate questions from a saved material, and verify the generated set appears in Practice. Also verify manual tests still work when AI is unavailable.
-7. Review due flashcards using Again, Hard, Good and Easy; verify each review updates its schedule.
-8. Open Progress; verify subject/material/question/test counts and average score match the data created above.
-9. Edit and delete a subject; verify its study materials are removed. Delete a question set; verify its attempts and dependent flashcard review records are removed.
-10. Attempt to access another user's subject, question set, attempt and flashcard; expect no data disclosure (404 or empty own-data response).
-11. Configure the optional bootstrap administrator, log in, and verify the Admin link and aggregate overview appear. Log in as a Student and verify the Admin link is hidden and `GET /api/admin/overview` returns HTTP 403.
-12. Test the navigation and forms at desktop and mobile widths, including keyboard-only navigation.
+2. Confirm the session stores token expirations, then wait until the 15-minute access token expires; make another workspace request and verify the refresh token rotates and the session remains active.
+3. Create a subject, open its clickable tile, add notes, read them, edit the subject, and delete a material.
+4. Create a manual set with multiple questions using multiple-choice, true/false, fill-in-the-blank and short-answer types; verify each choice question has exactly one correct option.
+5. Open Practice and start the set; verify all questions are rendered and correct answers are not exposed before submission.
+6. Submit answers; verify the score is calculated server-side and the result page shows each prompt, the submitted answer, correctness, and expected answer for mistakes.
+7. Configure an AI provider, generate questions from a saved material, and verify the generated set appears in Practice. Also verify manual tests still work when AI is unavailable.
+8. Review due flashcards using Again, Hard, Good and Easy; verify each review updates its schedule.
+9. Open Progress; verify subject/material/question/test counts and average score match the data created above.
+10. Edit and delete a subject; verify its study materials are removed. Delete a question set; verify its attempts and dependent flashcard review records are removed.
+11. Attempt to access another user's subject, question set, attempt and flashcard; expect no data disclosure (404 or empty own-data response).
+12. Configure the optional bootstrap administrator, log in, and verify the Admin link and aggregate overview appear. Log in as a Student and verify the Admin link is hidden and `GET /api/admin/overview` returns HTTP 403.
+13. Test the navigation and forms at desktop and mobile widths, including keyboard-only navigation.
 
 These are manual verification steps, not yet recorded as passed.
 
