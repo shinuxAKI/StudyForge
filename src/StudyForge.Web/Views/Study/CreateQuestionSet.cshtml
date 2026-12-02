@@ -1,23 +1,65 @@
 @{ ViewData["Title"] = "Create a practice set"; }
 <div class="container py-5" style="max-width:760px">
     <a asp-action="QuestionSets" class="small text-decoration-none">← Back to practice</a>
-    <div class="mt-3 mb-4"><span class="eyebrow">BUILD YOUR OWN</span><h1 class="fw-bold mt-2">Create a question set</h1><p class="text-secondary">Start with a multiple-choice question. You can add more sets any time.</p></div>
+    <div class="mt-3 mb-4"><span class="eyebrow">BUILD YOUR OWN</span><h1 class="fw-bold mt-2">Create a question set</h1><p class="text-secondary">Build a question using any of the supported question types.</p></div>
     @if (ViewBag.Error is not null) { <div class="alert alert-danger">@ViewBag.Error</div> }
     @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-    <form asp-action="CreateQuestionSet" method="post" class="feature-card">
+    <form asp-action="CreateQuestionSet" method="post" class="feature-card" id="questionForm">
         <div class="mb-3"><label class="form-label" for="title">Set title</label><input class="form-control" id="title" name="title" maxlength="160" placeholder="e.g. Cell Biology Revision" required /></div>
+        <div class="mb-3"><label class="form-label" for="questionType">Question type</label><select class="form-select" id="questionType" name="questionType"><option value="1">Multiple choice</option><option value="2">True / false</option><option value="3">Fill in the blank</option><option value="4">Short answer</option></select></div>
         <div class="mb-3"><label class="form-label" for="prompt">Question</label><textarea class="form-control" id="prompt" name="prompt" rows="3" maxlength="1000" placeholder="Write your question..." required></textarea></div>
-        <div class="row g-3">
-            <div class="col-md-6"><label class="form-label" for="optionA">Option A</label><input class="form-control" id="optionA" name="optionA" maxlength="300" required /></div>
-            <div class="col-md-6"><label class="form-label" for="optionB">Option B</label><input class="form-control" id="optionB" name="optionB" maxlength="300" required /></div>
-            <div class="col-md-6"><label class="form-label" for="optionC">Option C</label><input class="form-control" id="optionC" name="optionC" maxlength="300" required /></div>
-            <div class="col-md-6"><label class="form-label" for="optionD">Option D</label><input class="form-control" id="optionD" name="optionD" maxlength="300" required /></div>
+        <div id="multipleChoiceFields">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="optionA">Option A</label><input class="form-control mc-option" id="optionA" name="optionA" maxlength="300" required /></div>
+                <div class="col-md-6"><label class="form-label" for="optionB">Option B</label><input class="form-control mc-option" id="optionB" name="optionB" maxlength="300" required /></div>
+                <div class="col-md-6"><label class="form-label" for="optionC">Option C</label><input class="form-control mc-option" id="optionC" name="optionC" maxlength="300" required /></div>
+                <div class="col-md-6"><label class="form-label" for="optionD">Option D</label><input class="form-control mc-option" id="optionD" name="optionD" maxlength="300" required /></div>
+            </div>
+            <div class="mt-3"><label class="form-label" for="correctOption">Correct option</label><select class="form-select" id="correctOption" name="correctOption"><option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option></select></div>
+        </div>
+        <div id="trueFalseFields" hidden>
+            <label class="form-label" for="trueFalseAnswer">Correct answer</label><select class="form-select" id="trueFalseAnswer" name="trueFalseAnswer"><option value="0">True</option><option value="1">False</option></select>
+        </div>
+        <div id="textAnswerFields" hidden>
+            <label class="form-label" for="correctAnswer">Correct answer</label><input class="form-control" id="correctAnswer" name="correctAnswer" maxlength="1000" placeholder="Enter the expected answer" />
         </div>
         <div class="row g-3 mt-1">
-            <div class="col-md-6"><label class="form-label" for="correctOption">Correct answer</label><select class="form-select" id="correctOption" name="correctOption"><option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option></select></div>
             <div class="col-md-6"><label class="form-label" for="difficulty">Difficulty</label><select class="form-select" id="difficulty" name="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
         </div>
         <div class="mt-3 mb-4"><label class="form-label" for="explanation">Explanation <span class="text-secondary">(optional)</span></label><textarea class="form-control" id="explanation" name="explanation" rows="2" maxlength="2000"></textarea></div>
         <button class="btn btn-primary w-100">Save question set</button>
     </form>
 </div>
+@section Scripts {
+<script>
+(() => {
+    const type = document.getElementById('questionType');
+    const mc = document.getElementById('multipleChoiceFields');
+    const tf = document.getElementById('trueFalseFields');
+    const text = document.getElementById('textAnswerFields');
+    const mcInputs = document.querySelectorAll('.mc-option');
+    const tfAnswer = document.getElementById('trueFalseAnswer');
+    const textAnswer = document.getElementById('correctAnswer');
+    function updateFields() {
+        const value = Number(type.value);
+        mc.hidden = value !== 1;
+        tf.hidden = value !== 2;
+        text.hidden = value !== 3 && value !== 4;
+        mcInputs.forEach(input => input.required = value === 1);
+        tfAnswer.required = value === 2;
+        textAnswer.required = value === 3 || value === 4;
+    }
+    type.addEventListener('change', updateFields);
+    updateFields();
+    document.getElementById('questionForm').addEventListener('submit', () => {
+        if (Number(type.value) === 2) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'correctOption';
+            hidden.value = tfAnswer.value;
+            document.getElementById('questionForm').appendChild(hidden);
+        }
+    });
+})();
+</script>
+}
