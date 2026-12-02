@@ -114,27 +114,14 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
 
 
 
-    public async Task CreateQuestionSetAsync(string accessToken, string title, string prompt, int questionType, string correctAnswer, IReadOnlyList<string> options, int correctOption, string? explanation, string difficulty, CancellationToken ct = default)
+    public async Task CreateQuestionSetAsync(string accessToken, string title, IReadOnlyList<ManualQuestionInput> questions, CancellationToken ct = default)
     {
-        var questionOptions = options.Select((text, index) => new { text, isCorrect = index == correctOption }).ToArray();
         using var request = Authorized(HttpMethod.Post, "api/question-sets", accessToken);
         request.Content = JsonContent.Create(new
         {
             title,
             studyMaterialId = (Guid?)null,
-            questions = new[]
-            {
-                new
-                {
-                    type = questionType,
-                    prompt,
-                    correctAnswer,
-                    explanation,
-                    difficulty,
-                    order = 0,
-                    options = questionOptions
-                }
-            }
+            questions
         });
         using var response = await httpClient.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
@@ -192,6 +179,8 @@ public sealed record ApiAuthResponse(string UserId, string Email, string Display
 public sealed record SubjectSummary(Guid Id, string Name, string? Description, DateTime CreatedUtc);
 public sealed record StudyMaterialSummary(Guid Id, Guid SubjectId, string Title, string Content, DateTime CreatedUtc);
 
+public sealed record ManualQuestionInput(int Type, string Prompt, string CorrectAnswer, string? Explanation, string Difficulty, int Order, IReadOnlyList<ManualQuestionOptionInput> Options);
+public sealed record ManualQuestionOptionInput(string Text, bool IsCorrect);
 public sealed record QuestionSetSummary(Guid Id, string Title, string Source, int QuestionCount, DateTime CreatedUtc);
 public sealed record TestStartResponse(Guid Id, DateTime StartedUtc, IReadOnlyList<TestQuestionSummary> Questions);
 public sealed record TestQuestionSummary(Guid Id, int Type, string Prompt, IReadOnlyList<TestOptionSummary> Options);
