@@ -63,6 +63,7 @@ public sealed class AccountController(StudyForgeApiClient api) : Controller
         HttpContext.Session.SetString("RefreshToken", result.RefreshToken);
         HttpContext.Session.SetString("DisplayName", result.DisplayName);
         HttpContext.Session.SetString("Email", result.Email);
+        HttpContext.Session.SetString("IsAdmin", result.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase) ? "true" : "false");
     }
 }
 
