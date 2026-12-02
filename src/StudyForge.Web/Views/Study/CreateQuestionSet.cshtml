@@ -51,15 +51,6 @@
     }
     type.addEventListener('change', updateFields);
     updateFields();
-    document.getElementById('questionForm').addEventListener('submit', () => {
-        if (Number(type.value) === 2) {
-            const hidden = document.createElement('input');
-            hidden.type = 'hidden';
-            hidden.name = 'correctOption';
-            hidden.value = tfAnswer.value;
-            document.getElementById('questionForm').appendChild(hidden);
-        }
-    });
 })();
 </script>
 }
