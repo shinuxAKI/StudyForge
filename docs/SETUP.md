@@ -46,14 +46,14 @@ From the repository root:
 
 ```powershell
 dotnet restore StudyForge.sln
-dotnet build StudyForge.sln
-dotnet test StudyForge.sln
+dotnet build StudyForge.sln --no-restore --configuration Release
+dotnet test StudyForge.sln --no-build --configuration Release
 ```
 
 ## Database migrations
-The current schema includes ASP.NET Core Identity, refresh-token persistence, subjects, study materials, question sets, questions, test attempts, and submitted answers.
+The EF Core model includes ASP.NET Core Identity, refresh tokens, subjects, study materials, question sets, questions/options, test attempts/answers, and flashcard review schedules.
 
-If you previously generated migrations with the SQL Server provider, do not reuse those migration files for SQLite. Remove the old un-applied SQL Server migration files from `src/StudyForge.Infrastructure/Persistence/Migrations` (keep a backup first), then generate a fresh SQLite migration:
+No generated migration is currently committed. If this is a fresh checkout, generate the initial SQLite schema once:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.15
@@ -61,7 +61,16 @@ dotnet ef migrations add InitialSqliteSchema --project src/StudyForge.Infrastruc
 dotnet ef database update --project src/StudyForge.Infrastructure --startup-project src/StudyForge.API
 ```
 
-If `dotnet-ef` is already installed, use `dotnet tool update --global dotnet-ef --version 10.0.15` instead of the install command. Apply the migration before starting the API. Do not delete an existing database file if it contains data you need.
+If `dotnet-ef` is already installed, use `dotnet tool update --global dotnet-ef --version 10.0.15` instead of the install command.
+
+If you already have an initial SQLite migration and database, do not recreate it or delete your database. Add a follow-up migration for the flashcard review table/model change and apply it:
+
+```powershell
+dotnet ef migrations add AddFlashcardReviews --project src/StudyForge.Infrastructure --startup-project src/StudyForge.API --output-dir Persistence/Migrations
+dotnet ef database update --project src/StudyForge.Infrastructure --startup-project src/StudyForge.API
+```
+
+Do not reuse SQL Server migrations with SQLite. Back up any database containing data before applying schema changes. Apply migrations before starting the API.
 
 ## Run the API
 ```powershell
@@ -79,8 +88,14 @@ dotnet run --project src/StudyForge.Web
 
 The API URL used by the web project is configured in `src/StudyForge.Web/appsettings.json`. Update it to match the API HTTPS URL printed by your local run profile.
 
-## Day 4 authentication
-See [DAY-4-AUTHENTICATION.md](DAY-4-AUTHENTICATION.md) for endpoint payloads, role behavior, token handling and verification steps.
+## Main user workflow
+1. Register or log in.
+2. Create a subject and add study material in My workspace.
+3. Generate AI questions from a material (requires provider configuration), or create a manual multiple-choice practice set.
+4. Open Practice, start a set, submit answers, and review the score.
+5. Use Progress to see activity and Flashcards to review due questions.
 
-## Important milestone boundary
-Day 4 implements account registration, login, JWT access tokens, rotating refresh tokens and role policies. Subjects, study materials, question generation, tests, scoring and flashcards are later milestones.
+## Configuration notes
+AI question generation requires a compatible provider endpoint/model configured through User Secrets or environment variables. Keep provider credentials out of source control. If AI is not configured, manual question sets and test workflows remain available.
+
+See [DAY-4-AUTHENTICATION.md](DAY-4-AUTHENTICATION.md) for authentication details and [TESTING.md](TESTING.md) for verification steps.
