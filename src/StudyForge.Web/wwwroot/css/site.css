@@ -15,3 +15,9 @@ main{min-height:calc(100vh - 145px)}footer{background:#fff}
 .subject-tile:hover{transform:translateY(-3px);border-color:#b8b9fa;box-shadow:0 12px 28px rgba(20,30,70,.07);color:var(--ink)}
 .subject-tile .feature-icon{flex:0 0 42px;margin:0}
 .subject-tile p{line-height:1.6}
+
+.answer-choice{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:9px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.answer-choice:hover{border-color:#b8b9fa;background:#fafaff}
+.answer-choice:has(input:checked){border-color:var(--primary);background:#f0f0ff}
+.answer-choice input{flex:0 0 auto}
+.progress{background:#eceef7;border-radius:99px}.progress-bar{background:var(--primary);border-radius:99px}
