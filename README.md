@@ -1,45 +1,47 @@
 # StudyForge
 
-AI-powered study, quiz, and practice platform.
+AI-assisted study, quiz, and practice platform.
 
-StudyForge converts learner-provided study material into interactive practice activities: multiple-choice, true/false, fill-in-the-blank, short-answer, mixed tests, and flashcards.
+StudyForge helps learners organize private study materials, create practice questions, take tests, track results, and review questions with spaced-repetition flashcards.
 
-## Project status
-Implementation follows the 21-day plan in docs/PROJECT_PLAN.md and the project proposal.
+## Implementation snapshot
 
-- [x] Day 1 — Requirements, roles, MVP scope, acceptance criteria
-- [x] Day 2 — Use-case, activity, sequence, and ERD diagrams
-- [x] Day 3 — API/Web/Domain/Application/Infrastructure/Tests solution scaffold; SQLite, EF Core, and Swagger configuration
-- [x] Day 4 — Identity registration/login, JWT access tokens, rotating refresh tokens, and role authorization code
-- [x] Day 5 — Subjects, study-material CRUD, and owner-scoped access code
-- [x] Day 6 — Question sets, question types, and validation code
-- [x] Day 7 — Persistence/API integration and initial scoring unit tests added; database migration and full verification still pending
-- [x] Day 8 — Test attempts, server-side scoring, persisted answers, and result review code
-- [x] Day 9 — Strict JSON Schema AI generation, server-side validation, and safe unavailable-AI response code
-- [x] Day 10 — Test-taking, server-side scoring and answer review API
-- [x] Day 11 — Flashcard review API with spaced-repetition scheduling
-- [x] Day 12 — Learner dashboard statistics API
-- [x] Partial Day 15 — Responsive landing, login/register, session-backed web authentication and subject workspace
+- [x] Days 1–3 — Requirements, design diagrams, and solution scaffold.
+- [x] Day 4 — Identity registration/login, JWT access tokens, rotating refresh tokens, and role authorization.
+- [x] Day 5 — Subject and study-material CRUD with owner-scoped access.
+- [x] Day 6 — Question-set model, four question types, and server-side validation.
+- [x] Day 7 — Persistence/API integration and scoring unit tests added; EF migration and local verification remain pending.
+- [x] Day 8 — Test attempts, server-side scoring, persisted answers, and result API.
+- [x] Day 9 — AI question generation with strict JSON Schema validation and an unavailable-provider fallback.
+- [x] Days 10–12 — Multiple question types, flashcard scheduling/review API, and learner dashboard statistics API.
+- [x] Initial learner UI — Responsive landing/authentication, clickable subject workspace, study-material CRUD, manual question creation, AI generation entry point, test player, results, progress dashboard, and flashcard review.
 
-## Important verification status
-The SQLite provider is configured in the application. The local EF migration, build, automated test run, full API-to-web workflow verification, and live AI provider request must still be executed before the integration gate can be considered passed.
+The manual question-set form currently creates one question per set. The API data model and validation support larger sets and all four question types; expanding the browser builder to author multiple questions in one set is still part of the remaining UI work.
+
+## Verification status
+
+GitHub Actions runs the solution restore, Release build, and automated test suite on pushes to `main`. A successful CI run does not replace local EF migration, API/database runtime, browser workflow, security, or accessibility verification.
+
+Before running locally, generate and apply the SQLite EF Core migration described in [docs/SETUP.md](docs/SETUP.md). AI generation also requires a compatible provider endpoint/model configured through User Secrets or environment variables. Manual question sets and test-taking do not require an AI provider.
 
 ## Architecture
-StudyForge.Web → HTTPS/JSON → StudyForge.API → Application contracts/services → Domain → Infrastructure / EF Core / SQLite.
 
-The web frontend uses a server-side session to hold API access and refresh tokens; tokens are not written into browser local storage.
-The browser never receives AI provider credentials or JWT signing secrets.
+StudyForge.Web → HTTPS/JSON → StudyForge.API → Application services/contracts → Domain → Infrastructure / EF Core / SQLite.
+
+The web frontend uses a server-side session to hold API access and refresh tokens; tokens are not written into browser local storage. The browser never receives AI provider credentials or JWT signing secrets.
 
 ## Technology
+
 - .NET 10 / ASP.NET Core
 - SQLite and Entity Framework Core
 - ASP.NET Core Identity and JWT bearer authentication
 - Swagger / OpenAPI
-- Responsive frontend (HTML, CSS, Bootstrap 5, JavaScript)
+- Bootstrap 5, HTML, CSS, and JavaScript
 
-## Setup and verification
-- Local setup: docs/SETUP.md
-- Day 4 authentication: docs/DAY-4-AUTHENTICATION.md
-- Days 5–9 implementation: docs/DAY-5-TO-9.md
-- Testing checklist: docs/TESTING.md
-- Project plan: docs/PROJECT_PLAN.md
+## Documentation
+
+- [Local setup](docs/SETUP.md)
+- [Authentication](docs/DAY-4-AUTHENTICATION.md)
+- [Days 5–9 implementation notes](docs/DAY-5-TO-9.md)
+- [Testing checklist](docs/TESTING.md)
+- [21-day project plan](docs/PROJECT_PLAN.md)
