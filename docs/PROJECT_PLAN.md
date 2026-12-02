@@ -39,7 +39,7 @@ This plan follows the StudyForge project proposal. A task is marked implemented 
 - Day 10 — API and manual MVC creator support multiple-choice, true/false, fill-in-blank and short-answer questions; AI generation can create multi-question sets.
 - Day 11 — Spaced-repetition API and flashcard review screen wired together. Flashcard review persistence is now registered in the EF Core model; a migration must be generated/applied locally.
 - Day 12 — Dashboard API and MVC progress summary/recent-test screen implemented.
-- Day 16–17 — MVC practice-set creator, test player, results, flashcard and dashboard screens implemented. The manual builder currently creates one question per set; multi-question authoring/navigation and admin screens remain to be completed.
+- Day 16–17 — MVC practice-set creator, multi-question test player, results, flashcard and dashboard screens implemented. Advanced question navigation and admin screens remain to be completed.
 - Verification — GitHub Actions build/test is running for the latest commits. Local migration, endpoint, browser, security and accessibility verification are still outstanding; see `docs/TESTING.md`.
 
 ## MVP priorities
