@@ -171,4 +171,27 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         return RedirectToAction(nameof(Flashcards));
     }
 
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenerateQuestions(Guid materialId, Guid subjectId, int count = 5, CancellationToken ct = default)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        if (materialId == Guid.Empty || count is < 1 or > 20)
+        {
+            TempData["Error"] = "Choose a valid study material and a question count between 1 and 20.";
+            return RedirectToAction(nameof(Subject), new { id = subjectId });
+        }
+        try
+        {
+            await api.GenerateQuestionsAsync(token, materialId, count, ct);
+            TempData["Success"] = "Your AI practice set was created. Open Practice to start learning.";
+            return RedirectToAction(nameof(QuestionSets));
+        }
+        catch (HttpRequestException) { TempData["Error"] = "AI generation is unavailable. Check the API and AI provider configuration."; }
+        catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Subject), new { id = subjectId });
+    }
+
 }
