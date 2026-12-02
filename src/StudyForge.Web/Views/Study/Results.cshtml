@@ -11,7 +11,8 @@
         var answer = Model.Answers[i];
         <article class="feature-card mb-3">
             <div class="d-flex justify-content-between gap-3"><strong>Question @(i + 1)</strong><span class="badge @(answer.IsCorrect ? "text-bg-success" : "text-bg-danger")">@(answer.IsCorrect ? "Correct" : "Review this")</span></div>
-            <p class="text-secondary mt-3 mb-1 small">Your answer</p><p class="mb-0">@answer.Answer</p>
+            <p class="mt-3 mb-3">@(answer.Prompt ?? "Question prompt unavailable")</p><p class="text-secondary mb-1 small">Your answer</p><p class="mb-2">@answer.Answer</p>
+            @if (!answer.IsCorrect) { <p class="text-secondary mb-1 small">Expected answer</p><p class="mb-0 fw-semibold">@answer.CorrectAnswer</p> }
         </article>
     }
     <div class="d-flex flex-wrap gap-2 mt-4"><a asp-action="QuestionSets" class="btn btn-primary">Practice another set</a><a asp-action="Dashboard" class="btn btn-outline-secondary">View progress</a></div>
