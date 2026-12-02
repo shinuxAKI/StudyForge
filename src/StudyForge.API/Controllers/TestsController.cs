@@ -34,7 +34,15 @@ public sealed class TestsController(StudyForgeDbContext db):ControllerBase
  {
   var a=await db.TestAttempts.AsNoTracking().Include(x=>x.Answers).SingleOrDefaultAsync(x=>x.Id==attemptId&&x.OwnerId==UserId,ct);
   if(a is null)return NotFound();if(a.Status!=TestAttemptStatus.Submitted)return Conflict("The test has not been submitted.");
-  return Ok(new{a.Id,a.StartedUtc,a.SubmittedUtc,a.TotalQuestions,a.CorrectAnswers,a.ScorePercent,Answers=a.Answers.Select(x=>new{x.QuestionId,x.Answer,x.IsCorrect})});
+  var questionIds=a.Answers.Select(answer=>answer.QuestionId).ToList();
+  var questions=await db.Questions.AsNoTracking().Include(question=>question.Options)
+      .Where(question=>questionIds.Contains(question.Id)).ToDictionaryAsync(question=>question.Id,ct);
+  return Ok(new{a.Id,a.StartedUtc,a.SubmittedUtc,a.TotalQuestions,a.CorrectAnswers,a.ScorePercent,
+      Answers=a.Answers.Select(answer=>new{answer.QuestionId,Prompt=questions[answer.QuestionId].Prompt,answer.Answer,
+          CorrectAnswer=questions[answer.QuestionId].Type is QuestionType.MultipleChoice or QuestionType.TrueFalse
+              ? questions[answer.QuestionId].Options.SingleOrDefault(option=>option.IsCorrect)?.Text??questions[answer.QuestionId].CorrectAnswer
+              : questions[answer.QuestionId].CorrectAnswer,
+          answer.IsCorrect})});
  }
 }
 public sealed record SubmitTestRequest(List<AnswerInput> Answers);
