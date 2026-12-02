@@ -15,10 +15,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         try { return View(await api.GetSubjectsAsync(token, ct)); }
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(Array.Empty<SubjectSummary>()); }
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
-        catch (HttpRequestException)
-        {
-            return token;
-        }
     }
 
     public async Task<IActionResult> Subject(Guid id, CancellationToken ct)
@@ -373,6 +369,10 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         {
             session.Clear();
             return null;
+        }
+        catch (HttpRequestException)
+        {
+            return token;
         }
     }
 
