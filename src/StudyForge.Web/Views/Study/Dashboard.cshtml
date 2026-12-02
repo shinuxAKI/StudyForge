@@ -1,0 +1,19 @@
+@model StudyForge.Web.Services.DashboardSummary
+@{ ViewData["Title"] = "Learning dashboard"; }
+<div class="container py-5">
+    <div class="mb-4"><span class="eyebrow">YOUR PROGRESS</span><h1 class="fw-bold mt-2">Learning dashboard</h1><p class="text-secondary">A snapshot of your StudyForge activity.</p></div>
+    @if (ViewBag.Error is not null) { <div class="alert alert-warning">@ViewBag.Error</div> }
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="metric h-100"><strong>@Model.SubjectCount</strong><span>Subjects</span></div></div>
+        <div class="col-6 col-lg-3"><div class="metric h-100"><strong>@Model.StudyMaterialCount</strong><span>Study materials</span></div></div>
+        <div class="col-6 col-lg-3"><div class="metric h-100"><strong>@Model.QuestionCount</strong><span>Practice questions</span></div></div>
+        <div class="col-6 col-lg-3"><div class="metric h-100"><strong>@Model.AverageScore.ToString("0.#")%</strong><span>Average test score</span></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7"><div class="feature-card h-100"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Recent tests</h5><span class="badge text-bg-light">@Model.CompletedTests completed</span></div>
+            @if (Model.RecentTests.Count == 0) { <div class="empty-state"><p class="text-secondary mb-0">Your completed tests will appear here.</p></div> }
+            else { @foreach (var test in Model.RecentTests) { <div class="d-flex justify-content-between align-items-center border-bottom py-3 gap-3"><div><strong>@test.CorrectAnswers / @test.TotalQuestions correct</strong><div class="small text-secondary">@test.SubmittedUtc?.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div></div><span class="fw-bold">@test.ScorePercent.ToString("0.#")%</span></div> } }
+        </div></div>
+        <div class="col-lg-5"><div class="feature-card h-100"><h5>Keep your momentum</h5><p class="text-secondary">You have <strong>@Model.DueFlashcards</strong> flashcards ready for review.</p><a asp-action="Flashcards" class="btn btn-primary w-100 mb-2">Review flashcards</a><a asp-action="QuestionSets" class="btn btn-outline-secondary w-100">Take a practice test</a></div></div>
+    </div>
+</div>
