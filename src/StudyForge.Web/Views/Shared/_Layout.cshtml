@@ -18,6 +18,9 @@
                         @if (Context.Session.GetString("AccessToken") is not null)
                         {
                             <a class="nav-link" asp-controller="Study" asp-action="Index">My workspace</a>
+                            <a class="nav-link" asp-controller="Study" asp-action="Dashboard">Progress</a>
+                            <a class="nav-link" asp-controller="Study" asp-action="QuestionSets">Practice</a>
+                            <a class="nav-link" asp-controller="Study" asp-action="Flashcards">Flashcards</a>
                             <span class="nav-link text-secondary small">Hi, @Context.Session.GetString("DisplayName")</span>
                             <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-outline-secondary btn-sm">Log out</button></form>
                         }
