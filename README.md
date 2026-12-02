@@ -16,7 +16,7 @@ StudyForge helps learners organize private study materials, create practice ques
 - [x] Days 10–12 — Multiple question types, flashcard scheduling/review API, and learner dashboard statistics API.
 - [x] Initial learner UI — Responsive landing/authentication, clickable subject workspace, study-material CRUD, manual question creation, AI generation entry point, test player, results, progress dashboard, and flashcard review.
 
-The manual question-set form currently creates one question per set. The API data model and validation support larger sets and all four question types; expanding the browser builder to author multiple questions in one set is still part of the remaining UI work.
+The manual question-set builder supports multiple questions per set and all four question types. AI generation can also create multi-question sets.
 
 ## Verification status
 
