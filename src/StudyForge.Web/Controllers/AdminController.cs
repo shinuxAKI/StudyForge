@@ -10,7 +10,7 @@ public sealed class AdminController(StudyForgeApiClient api) : Controller
         var token = HttpContext.Session.GetString("AccessToken");
         if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
         if (!string.Equals(HttpContext.Session.GetString("IsAdmin"), "true", StringComparison.OrdinalIgnoreCase))
-            return Forbid();
+            return RedirectToAction("Index", "Study");
 
         try
         {
