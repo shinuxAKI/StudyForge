@@ -49,6 +49,7 @@ public sealed class AdminController(StudyForgeApiClient api) : Controller
             return refreshed.AccessToken;
         }
         catch (ApiRequestException) { session.Clear(); return null; }
+        catch (HttpRequestException) { return token; }
     }
 
 }
