@@ -1,0 +1,24 @@
+@model StudyForge.Web.Services.TestStartResponse
+@{ ViewData["Title"] = "Take a test"; }
+<div class="container py-5" style="max-width:850px">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><span class="eyebrow">PRACTICE SESSION</span><h1 class="fw-bold mt-2">Test yourself</h1><p class="text-secondary mb-0">@Model.Questions.Count questions · Take your time and answer every question.</p></div><span class="badge text-bg-light">StudyForge</span></div>
+    <form asp-action="SubmitTest" method="post">
+        <input type="hidden" name="attemptId" value="@Model.Id" />
+        @for (var i = 0; i < Model.Questions.Count; i++) {
+            var question = Model.Questions[i];
+            <section class="feature-card mb-3">
+                <div class="d-flex justify-content-between mb-3"><span class="eyebrow">QUESTION @(i + 1)</span><span class="small text-secondary">@(question.Type == 1 ? "Multiple choice" : question.Type == 2 ? "True / false" : question.Type == 3 ? "Fill in the blank" : "Short answer")</span></div>
+                <h5 class="fw-semibold mb-3">@question.Prompt</h5>
+                <input type="hidden" name="answers[@i].QuestionId" value="@question.Id" />
+                @if (question.Type is 1 or 2) {
+                    @foreach (var option in question.Options) {
+                        <label class="answer-choice d-flex align-items-center gap-2"><input class="form-check-input mt-0" type="radio" name="answers[@i].Answer" value="@option.Text" required /><span>@option.Text</span></label>
+                    }
+                } else {
+                    <input class="form-control" name="answers[@i].Answer" maxlength="2000" placeholder="Write your answer..." required />
+                }
+            </section>
+        }
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary btn-lg">Submit answers</button><a asp-action="QuestionSets" class="btn btn-outline-secondary btn-lg">Leave test</a></div>
+    </form>
+</div>
