@@ -50,7 +50,11 @@ public sealed class QuestionSetsController(StudyForgeDbContext db) : ControllerB
     {
         var set = await db.QuestionSets.SingleOrDefaultAsync(x => x.Id == id && x.OwnerId == UserId, ct);
         if (set is null) return NotFound();
-        db.QuestionSets.Remove(set); await db.SaveChangesAsync(ct); return NoContent();
+        var attempts = await db.TestAttempts.Where(attempt => attempt.QuestionSetId == id && attempt.OwnerId == UserId).ToListAsync(ct);
+        db.TestAttempts.RemoveRange(attempts);
+        db.QuestionSets.Remove(set);
+        await db.SaveChangesAsync(ct);
+        return NoContent();
     }
 
     private static List<string> Validate(IReadOnlyList<QuestionInput> questions)
