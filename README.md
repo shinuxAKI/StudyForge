@@ -14,7 +14,7 @@ StudyForge helps learners organize private study materials, create practice ques
 - [x] Day 8 — Test attempts, server-side scoring, persisted answers, and result API.
 - [x] Day 9 — AI question generation with strict JSON Schema validation and an unavailable-provider fallback.
 - [x] Days 10–12 — Multiple question types, flashcard scheduling/review API, and learner dashboard statistics API.
-- [x] Initial learner UI — Responsive landing/authentication, clickable subject workspace, study-material CRUD, manual question creation, AI generation entry point, test player, results, progress dashboard, and flashcard review.
+- [x] Initial learner UI — Responsive landing/authentication, clickable subject workspace, study-material CRUD, manual question creation, AI generation entry point, test player, results, progress dashboard, flashcard review, and a role-protected aggregate admin overview.
 
 The manual question-set builder supports multiple questions per set and all four question types. AI generation can also create multi-question sets.
 
