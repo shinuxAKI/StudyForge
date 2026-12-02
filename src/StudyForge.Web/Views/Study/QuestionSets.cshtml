@@ -3,9 +3,10 @@
 <div class="container py-5">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div><span class="eyebrow">ACTIVE RECALL</span><h1 class="fw-bold mt-2">Practice tests</h1><p class="text-secondary mb-0">Choose a question set and check what you remember.</p></div>
-        <a asp-action="Dashboard" class="btn btn-outline-secondary">View dashboard</a>
+        <div class="d-flex gap-2"><a asp-action="Dashboard" class="btn btn-outline-secondary">View dashboard</a><a asp-action="CreateQuestionSet" class="btn btn-primary">Create question set</a></div>
     </div>
     @if (ViewBag.Error is not null) { <div class="alert alert-warning">@ViewBag.Error</div> }
+    @if (TempData["Success"] is not null) { <div class="alert alert-success">@TempData["Success"]</div> }
     @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
     @if (Model.Count == 0) {
         <div class="feature-card empty-state"><div class="feature-icon mx-auto">✦</div><h5>No question sets yet</h5><p class="text-secondary">Create a question set from your study materials or use AI generation when configured.</p><a asp-action="Index" class="btn btn-primary">Open my workspace</a></div>
