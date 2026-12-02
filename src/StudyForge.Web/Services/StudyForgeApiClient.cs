@@ -114,7 +114,7 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
 
 
 
-    public async Task CreateQuestionSetAsync(string accessToken, string title, string prompt, IReadOnlyList<string> options, int correctOption, string? explanation, string difficulty, CancellationToken ct = default)
+    public async Task CreateQuestionSetAsync(string accessToken, string title, string prompt, int questionType, string correctAnswer, IReadOnlyList<string> options, int correctOption, string? explanation, string difficulty, CancellationToken ct = default)
     {
         var questionOptions = options.Select((text, index) => new { text, isCorrect = index == correctOption }).ToArray();
         using var request = Authorized(HttpMethod.Post, "api/question-sets", accessToken);
@@ -126,9 +126,9 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
             {
                 new
                 {
-                    type = 1,
+                    type = questionType,
                     prompt,
-                    correctAnswer = options[correctOption],
+                    correctAnswer,
                     explanation,
                     difficulty,
                     order = 0,
