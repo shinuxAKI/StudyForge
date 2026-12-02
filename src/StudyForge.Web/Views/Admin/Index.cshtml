@@ -1,0 +1,15 @@
+@model StudyForge.Web.Services.AdminOverviewSummary
+@{ ViewData["Title"] = "Administrator overview"; }
+<div class="container py-5">
+    <div class="mb-4"><span class="eyebrow">ADMINISTRATION</span><h1 class="fw-bold mt-2">Welcome, @ViewBag.DisplayName</h1><p class="text-secondary">A high-level overview of StudyForge usage.</p></div>
+    @if (ViewBag.Error is not null) { <div class="alert alert-warning">@ViewBag.Error</div> }
+    <div class="row g-3">
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.TotalUsers</strong><span>Registered accounts</span></div></div>
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.TotalSubjects</strong><span>Subjects</span></div></div>
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.TotalStudyMaterials</strong><span>Study materials</span></div></div>
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.TotalQuestionSets</strong><span>Question sets</span></div></div>
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.TotalQuestions</strong><span>Questions</span></div></div>
+        <div class="col-6 col-lg-4"><div class="metric h-100"><strong>@Model.CompletedTests</strong><span>Completed tests</span></div></div>
+    </div>
+    <div class="feature-card mt-4"><h5>Administrator access</h5><p class="text-secondary mb-0">This account has the Admin role. Platform totals are aggregated; learner passwords and authentication tokens are never displayed here.</p></div>
+</div>
