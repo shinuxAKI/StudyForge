@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using StudyForge.Web.Services;
 
@@ -111,51 +112,79 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, int questionType, string? optionA, string? optionB, string? optionC, string? optionD, int correctOption, string? correctAnswer, string? explanation, string difficulty = "Medium", int trueFalseAnswer = 0, CancellationToken ct = default)
+    public async Task<IActionResult> CreateQuestionSet(string title, string questionsJson, CancellationToken ct = default)
     {
         var token = HttpContext.Session.GetString("AccessToken");
         if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
-        var options = new List<string>();
-        var answer = correctAnswer?.Trim() ?? "";
-        if (questionType == 1)
+        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 || string.IsNullOrWhiteSpace(questionsJson))
         {
-            options = new[] { optionA, optionB, optionC, optionD }.Select(value => value?.Trim() ?? "").ToList();
-            if (options.Any(string.IsNullOrWhiteSpace) || options.Any(option => option.Length > 300) || correctOption is < 0 or > 3)
-            {
-                TempData["Error"] = "Multiple-choice questions need four options and one correct answer.";
-                return View();
-            }
-            answer = options[correctOption];
-        }
-        else if (questionType == 2)
-        {
-            options = ["True", "False"];
-            if (trueFalseAnswer is < 0 or > 1)
-            {
-                TempData["Error"] = "Choose True or False as the correct answer.";
-                return View();
-            }
-            correctOption = trueFalseAnswer;
-            answer = options[correctOption];
-        }
-        else if (questionType is not (3 or 4) || string.IsNullOrWhiteSpace(answer) || answer.Length > 1000)
-        {
-            TempData["Error"] = "Enter a valid correct answer for this question type.";
+            ViewBag.Error = "Enter a set title and at least one question.";
             return View();
         }
 
-        if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 ||
-            string.IsNullOrWhiteSpace(prompt) || prompt.Trim().Length > 1000 ||
-            !new[] { 1, 2, 3, 4 }.Contains(questionType) ||
-            !new[] { "Easy", "Medium", "Hard" }.Contains(difficulty))
-        {
-            TempData["Error"] = "Complete the set title, question, answer, and difficulty.";
-            return View();
-        }
+        List<ManualQuestionDraft>? drafts;
         try
         {
-            await api.CreateQuestionSetAsync(token, title.Trim(), prompt.Trim(), questionType, answer, options, correctOption, explanation, difficulty, ct);
-            TempData["Success"] = "Your practice set has been created.";
+            drafts = JsonSerializer.Deserialize<List<ManualQuestionDraft>>(
+                questionsJson, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        }
+        catch (JsonException)
+        {
+            ViewBag.Error = "The question data could not be read. Please check the questions and try again.";
+            return View();
+        }
+
+        if (drafts is null || drafts.Count is < 1 or > 100)
+        {
+            ViewBag.Error = "A practice set must contain between 1 and 100 questions.";
+            return View();
+        }
+
+        var questions = new List<ManualQuestionInput>();
+        for (var index = 0; index < drafts.Count; index++)
+        {
+            var draft = drafts[index];
+            var options = draft.Options ?? [];
+            if (string.IsNullOrWhiteSpace(draft.Prompt) || draft.Prompt.Trim().Length > 1000 ||
+                string.IsNullOrWhiteSpace(draft.CorrectAnswer) || draft.CorrectAnswer.Trim().Length > 1000 ||
+                !new[] { 1, 2, 3, 4 }.Contains(draft.Type) ||
+                !new[] { "Easy", "Medium", "Hard" }.Contains(draft.Difficulty))
+            {
+                ViewBag.Error = $"Question {index + 1} is missing a valid prompt, answer, type, or difficulty.";
+                return View();
+            }
+
+            if (draft.Type is 1 or 2)
+            {
+                var expectedOptionCountValid = draft.Type == 1 ? options.Count is >= 2 and <= 6 : options.Count == 2;
+                if (!expectedOptionCountValid || options.Count(option => option.IsCorrect) != 1 ||
+                    options.Any(option => string.IsNullOrWhiteSpace(option.Text) || option.Text.Trim().Length > 300))
+                {
+                    ViewBag.Error = $"Question {index + 1} needs valid options and exactly one correct option.";
+                    return View();
+                }
+                var selectedAnswer = options.Single(option => option.IsCorrect).Text.Trim();
+                if (!string.Equals(selectedAnswer, draft.CorrectAnswer.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    ViewBag.Error = $"Question {index + 1} has a correct answer that does not match its correct option.";
+                    return View();
+                }
+            }
+            else if (options.Count != 0)
+            {
+                ViewBag.Error = $"Question {index + 1} must not contain answer options.";
+                return View();
+            }
+
+            questions.Add(new ManualQuestionInput(draft.Type, draft.Prompt.Trim(), draft.CorrectAnswer.Trim(),
+                draft.Explanation?.Trim(), draft.Difficulty, index,
+                options.Select(option => new ManualQuestionOptionInput(option.Text.Trim(), option.IsCorrect)).ToList()));
+        }
+
+        try
+        {
+            await api.CreateQuestionSetAsync(token, title.Trim(), questions, ct);
+            TempData["Success"] = $"Your practice set with {questions.Count} question(s) has been created.";
             return RedirectToAction(nameof(QuestionSets));
         }
         catch (HttpRequestException) { ViewBag.Error = "Could not save the question set. Check the API connection."; return View(); }
@@ -256,4 +285,20 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         return RedirectToAction(nameof(Subject), new { id = subjectId });
     }
 
+}
+
+public sealed class ManualQuestionDraft
+{
+    public int Type { get; set; }
+    public string Prompt { get; set; } = string.Empty;
+    public string CorrectAnswer { get; set; } = string.Empty;
+    public string? Explanation { get; set; }
+    public string Difficulty { get; set; } = "Medium";
+    public List<ManualQuestionOptionDraft>? Options { get; set; } = [];
+}
+
+public sealed class ManualQuestionOptionDraft
+{
+    public string Text { get; set; } = string.Empty;
+    public bool IsCorrect { get; set; }
 }
