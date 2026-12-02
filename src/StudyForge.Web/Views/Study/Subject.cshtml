@@ -10,6 +10,7 @@
         <span class="badge text-bg-light">@Model.Count study materials</span>
     </div>
     @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+    @if (TempData["Success"] is not null) { <div class="alert alert-success">@TempData["Success"]</div> }
     <div class="row g-4">
         <div class="col-lg-5">
             <div class="feature-card">
@@ -40,6 +41,11 @@
                                     </form>
                                 </div>
                                 <details><summary class="small fw-semibold">Read notes</summary><div class="small text-secondary mt-2" style="white-space:pre-wrap">@material.Content</div></details>
+                                <form asp-action="GenerateQuestions" method="post" class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                    <input type="hidden" name="materialId" value="@material.Id" /><input type="hidden" name="subjectId" value="@subject.Id" />
+                                    <label class="small text-secondary" for="count-@material.Id">Questions</label><select class="form-select form-select-sm" style="width:auto" id="count-@material.Id" name="count"><option>5</option><option>10</option><option>15</option><option>20</option></select>
+                                    <button class="btn btn-sm btn-primary">Generate AI practice set</button>
+                                </form>
                             </article>
                         }
                     </div>
