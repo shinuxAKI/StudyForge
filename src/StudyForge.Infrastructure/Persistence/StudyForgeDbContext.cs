@@ -19,6 +19,7 @@ public sealed class StudyForgeDbContext(
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
     public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
     public DbSet<SubmittedAnswer> SubmittedAnswers => Set<SubmittedAnswer>();
+    public DbSet<FlashcardReview> FlashcardReviews => Set<FlashcardReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -112,6 +113,17 @@ public sealed class StudyForgeDbContext(
         {
             entity.HasKey(answer => answer.Id);
             entity.Property(answer => answer.Answer).HasMaxLength(2000).IsRequired();
+        });
+
+        builder.Entity<FlashcardReview>(entity =>
+        {
+            entity.HasKey(review => review.Id);
+            entity.Property(review => review.OwnerId).HasMaxLength(450).IsRequired();
+            entity.HasIndex(review => new { review.OwnerId, review.QuestionId }).IsUnique();
+            entity.HasOne<Question>()
+                .WithMany()
+                .HasForeignKey(review => review.QuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
