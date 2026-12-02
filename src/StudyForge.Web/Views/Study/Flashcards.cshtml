@@ -1,0 +1,26 @@
+@model StudyForge.Web.Services.FlashcardListResponse
+@{ ViewData["Title"] = "Flashcards"; }
+<div class="container py-5" style="max-width:900px">
+    <div class="mb-4"><span class="eyebrow">SPACED REPETITION</span><h1 class="fw-bold mt-2">Flashcard review</h1><p class="text-secondary">Rate how well you remembered each answer. StudyForge schedules the next review.</p></div>
+    @if (ViewBag.Error is not null) { <div class="alert alert-warning">@ViewBag.Error</div> }
+    @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+    @if (Model.Cards.Count == 0) {
+        <div class="feature-card empty-state"><div class="feature-icon mx-auto">✦</div><h5>You're all caught up</h5><p class="text-secondary">No flashcards are due right now. Create a question set to build your deck.</p><a asp-action="QuestionSets" class="btn btn-primary">View question sets</a></div>
+    } else {
+        <p class="small text-secondary">@Model.Cards.Count cards in this review session</p>
+        @foreach (var card in Model.Cards) {
+            <article class="feature-card mb-3">
+                <div class="d-flex justify-content-between gap-3"><span class="eyebrow">@card.SetTitle</span><span class="badge text-bg-light">@card.Difficulty</span></div>
+                <h5 class="mt-3">@card.Prompt</h5>
+                @if (card.Options.Count > 0) { <ul class="small text-secondary">@foreach (var option in card.Options) { <li>@option.Text</li> }</ul> }
+                <details class="my-3"><summary class="fw-semibold">Reveal answer</summary><div class="mt-3 p-3 rounded-3 bg-light"><strong>@card.CorrectAnswer</strong>@if (!string.IsNullOrWhiteSpace(card.Explanation)) { <p class="small text-secondary mt-2 mb-0">@card.Explanation</p> }</div></details>
+                <div class="small text-secondary mb-2">How well did you remember?</div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var rating in new[] { ("Again", "again", "btn-outline-danger"), ("Hard", "hard", "btn-outline-warning"), ("Good", "good", "btn-outline-primary"), ("Easy", "easy", "btn-outline-success") }) {
+                        <form asp-action="ReviewFlashcard" method="post"><input type="hidden" name="id" value="@card.Id" /><input type="hidden" name="rating" value="@rating.Item2" /><button class="btn btn-sm @rating.Item3">@rating.Item1</button></form>
+                    }
+                </div>
+            </article>
+        }
+    }
+</div>
