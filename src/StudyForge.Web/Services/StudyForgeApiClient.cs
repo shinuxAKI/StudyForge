@@ -119,6 +119,15 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<TestResultsResponse>(JsonOptions, ct);
     }
 
+
+    public async Task<AdminOverviewSummary?> GetAdminOverviewAsync(string accessToken, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Get, "api/admin/overview", accessToken);
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<AdminOverviewSummary>(JsonOptions, ct);
+    }
+
     public async Task<DashboardSummary?> GetDashboardAsync(string accessToken, CancellationToken ct = default)
     {
         using var request = Authorized(HttpMethod.Get, "api/dashboard", accessToken);
@@ -212,6 +221,7 @@ public sealed record TestAnswerInput(Guid QuestionId, string Answer);
 public sealed record TestSubmissionResponse(Guid Id, int TotalQuestions, int CorrectAnswers, decimal ScorePercent, IReadOnlyList<TestAnswerResult> Review);
 public sealed record TestResultsResponse(Guid Id, DateTime StartedUtc, DateTime? SubmittedUtc, int TotalQuestions, int CorrectAnswers, decimal ScorePercent, IReadOnlyList<TestAnswerResult> Answers);
 public sealed record TestAnswerResult(Guid QuestionId, string Answer, bool IsCorrect, string? Prompt = null, string? CorrectAnswer = null);
+public sealed record AdminOverviewSummary(int TotalUsers, int TotalSubjects, int TotalStudyMaterials, int TotalQuestionSets, int TotalQuestions, int CompletedTests);
 public sealed record DashboardSummary(int SubjectCount, int StudyMaterialCount, int QuestionSetCount, int QuestionCount, int CompletedTests, decimal AverageScore, int DueFlashcards, IReadOnlyList<RecentTestSummary> RecentTests);
 public sealed record RecentTestSummary(Guid Id, Guid QuestionSetId, DateTime StartedUtc, DateTime? SubmittedUtc, int TotalQuestions, int CorrectAnswers, decimal ScorePercent);
 public sealed record FlashcardListResponse(int TotalDue, IReadOnlyList<FlashcardSummary> Cards);
