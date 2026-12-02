@@ -211,7 +211,7 @@ public sealed record TestOptionSummary(Guid Id, string Text);
 public sealed record TestAnswerInput(Guid QuestionId, string Answer);
 public sealed record TestSubmissionResponse(Guid Id, int TotalQuestions, int CorrectAnswers, decimal ScorePercent, IReadOnlyList<TestAnswerResult> Review);
 public sealed record TestResultsResponse(Guid Id, DateTime StartedUtc, DateTime? SubmittedUtc, int TotalQuestions, int CorrectAnswers, decimal ScorePercent, IReadOnlyList<TestAnswerResult> Answers);
-public sealed record TestAnswerResult(Guid QuestionId, string Answer, bool IsCorrect);
+public sealed record TestAnswerResult(Guid QuestionId, string Answer, bool IsCorrect, string? Prompt = null, string? CorrectAnswer = null);
 public sealed record DashboardSummary(int SubjectCount, int StudyMaterialCount, int QuestionSetCount, int QuestionCount, int CompletedTests, decimal AverageScore, int DueFlashcards, IReadOnlyList<RecentTestSummary> RecentTests);
 public sealed record RecentTestSummary(Guid Id, Guid QuestionSetId, DateTime StartedUtc, DateTime? SubmittedUtc, int TotalQuestions, int CorrectAnswers, decimal ScorePercent);
 public sealed record FlashcardListResponse(int TotalDue, IReadOnlyList<FlashcardSummary> Cards);
