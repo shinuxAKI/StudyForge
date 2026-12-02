@@ -92,6 +92,48 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         return RedirectToAction(nameof(Subject), new { id = subjectId });
     }
 
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateSubject(Guid id, string name, string? description, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        if (id == Guid.Empty || string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
+        {
+            TempData["Error"] = "Enter a subject name up to 100 characters.";
+            return RedirectToAction(nameof(Subject), new { id });
+        }
+        try { await api.UpdateSubjectAsync(token, id, name.Trim(), description, ct); TempData["Success"] = "Subject details updated."; }
+        catch (HttpRequestException) { TempData["Error"] = "Could not update this subject. Check the API connection."; }
+        catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Subject), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteSubject(Guid id, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { await api.DeleteSubjectAsync(token, id, ct); TempData["Success"] = "Subject and its study materials were deleted."; }
+        catch (HttpRequestException) { TempData["Error"] = "Could not delete this subject. Check the API connection."; return RedirectToAction(nameof(Subject), new { id }); }
+        catch (ApiRequestException ex) { TempData["Error"] = ex.Message; return RedirectToAction(nameof(Subject), new { id }); }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteQuestionSet(Guid id, CancellationToken ct)
+    {
+        var token = HttpContext.Session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        try { await api.DeleteQuestionSetAsync(token, id, ct); TempData["Success"] = "Question set deleted."; }
+        catch (HttpRequestException) { TempData["Error"] = "Could not delete this question set."; }
+        catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(QuestionSets));
+    }
+
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var token = HttpContext.Session.GetString("AccessToken");
