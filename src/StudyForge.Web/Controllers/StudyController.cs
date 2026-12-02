@@ -111,22 +111,49 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, string optionA, string optionB, string optionC, string optionD, int correctOption, string? explanation, string difficulty = "Medium", CancellationToken ct = default)
+    public async Task<IActionResult> CreateQuestionSet(string title, string prompt, int questionType, string? optionA, string? optionB, string? optionC, string? optionD, int correctOption, string? correctAnswer, string? explanation, string difficulty = "Medium", CancellationToken ct = default)
     {
         var token = HttpContext.Session.GetString("AccessToken");
         if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
-        var options = new[] { optionA, optionB, optionC, optionD };
+        var options = new List<string>();
+        var answer = correctAnswer?.Trim() ?? "";
+        if (questionType == 1)
+        {
+            options = new[] { optionA, optionB, optionC, optionD }.Select(value => value?.Trim() ?? "").ToList();
+            if (options.Any(string.IsNullOrWhiteSpace) || options.Any(option => option.Length > 300) || correctOption is < 0 or > 3)
+            {
+                TempData["Error"] = "Multiple-choice questions need four options and one correct answer.";
+                return View();
+            }
+            answer = options[correctOption];
+        }
+        else if (questionType == 2)
+        {
+            options = ["True", "False"];
+            if (correctOption is < 0 or > 1)
+            {
+                TempData["Error"] = "Choose True or False as the correct answer.";
+                return View();
+            }
+            answer = options[correctOption];
+        }
+        else if (questionType is not (3 or 4) || string.IsNullOrWhiteSpace(answer) || answer.Length > 1000)
+        {
+            TempData["Error"] = "Enter a valid correct answer for this question type.";
+            return View();
+        }
+
         if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 ||
             string.IsNullOrWhiteSpace(prompt) || prompt.Trim().Length > 1000 ||
-            options.Any(string.IsNullOrWhiteSpace) || options.Any(option => option.Length > 300) ||
-            correctOption is < 0 or > 3 || !new[] { "Easy", "Medium", "Hard" }.Contains(difficulty))
+            !new[] { 1, 2, 3, 4 }.Contains(questionType) ||
+            !new[] { "Easy", "Medium", "Hard" }.Contains(difficulty))
         {
-            TempData["Error"] = "Complete the title, question, four options, and correct answer.";
+            TempData["Error"] = "Complete the set title, question, answer, and difficulty.";
             return View();
         }
         try
         {
-            await api.CreateQuestionSetAsync(token, title.Trim(), prompt.Trim(), options, correctOption, explanation, difficulty, ct);
+            await api.CreateQuestionSetAsync(token, title.Trim(), prompt.Trim(), questionType, answer, options, correctOption, explanation, difficulty, ct);
             TempData["Success"] = "Your practice set has been created.";
             return RedirectToAction(nameof(QuestionSets));
         }
