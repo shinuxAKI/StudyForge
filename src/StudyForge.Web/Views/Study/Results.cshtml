@@ -1,0 +1,18 @@
+@model StudyForge.Web.Services.TestResultsResponse
+@{ ViewData["Title"] = "Test results"; }
+<div class="container py-5" style="max-width:850px">
+    <div class="feature-card text-center mb-4">
+        <span class="eyebrow">SESSION COMPLETE</span><h1 class="display-4 fw-bold mt-2">@Model.ScorePercent.ToString("0.#")%</h1>
+        <p class="text-secondary mb-3">You answered <strong>@Model.CorrectAnswers</strong> out of <strong>@Model.TotalQuestions</strong> questions correctly.</p>
+        <div class="progress" role="progressbar" aria-valuenow="@Model.ScorePercent" aria-valuemin="0" aria-valuemax="100" style="height:10px"><div class="progress-bar" style="width:@Model.ScorePercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+    </div>
+    <h4 class="fw-bold mb-3">Answer review</h4>
+    @for (var i = 0; i < Model.Answers.Count; i++) {
+        var answer = Model.Answers[i];
+        <article class="feature-card mb-3">
+            <div class="d-flex justify-content-between gap-3"><strong>Question @(i + 1)</strong><span class="badge @(answer.IsCorrect ? "text-bg-success" : "text-bg-danger")">@(answer.IsCorrect ? "Correct" : "Review this")</span></div>
+            <p class="text-secondary mt-3 mb-1 small">Your answer</p><p class="mb-0">@answer.Answer</p>
+        </article>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-4"><a asp-action="QuestionSets" class="btn btn-primary">Practice another set</a><a asp-action="Dashboard" class="btn btn-outline-secondary">View progress</a></div>
+</div>
