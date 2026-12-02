@@ -39,6 +39,29 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
         response.EnsureSuccessStatusCode();
     }
 
+    public async Task<IReadOnlyList<StudyMaterialSummary>> GetMaterialsAsync(string accessToken, Guid subjectId, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Get, $"api/subjects/{subjectId}/materials", accessToken);
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<StudyMaterialSummary>>(JsonOptions, ct) ?? [];
+    }
+
+    public async Task CreateMaterialAsync(string accessToken, Guid subjectId, string title, string content, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Post, $"api/subjects/{subjectId}/materials", accessToken);
+        request.Content = JsonContent.Create(new { title, content });
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task DeleteMaterialAsync(string accessToken, Guid materialId, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Delete, $"api/materials/{materialId}", accessToken);
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
     private async Task<ApiAuthResponse?> SendAuthAsync(string path, object body, CancellationToken ct)
     {
         using var response = await httpClient.PostAsJsonAsync(path, body, ct);
@@ -73,4 +96,5 @@ public sealed record ApiHealthResponse(string Status, string Service);
 public sealed record ApiAuthResponse(string UserId, string Email, string DisplayName, IReadOnlyList<string> Roles,
     string AccessToken, DateTime AccessTokenExpiresAtUtc, string RefreshToken, DateTime RefreshTokenExpiresAtUtc);
 public sealed record SubjectSummary(Guid Id, string Name, string? Description, DateTime CreatedUtc);
+public sealed record StudyMaterialSummary(Guid Id, Guid SubjectId, string Title, string Content, DateTime CreatedUtc);
 public sealed class ApiRequestException(string message) : Exception(message);
