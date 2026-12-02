@@ -112,6 +112,15 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
         return await response.Content.ReadFromJsonAsync<FlashcardListResponse>(JsonOptions, ct);
     }
 
+
+    public async Task GenerateQuestionsAsync(string accessToken, Guid materialId, int count = 5, CancellationToken ct = default)
+    {
+        using var request = Authorized(HttpMethod.Post, "api/ai/questions/generate", accessToken);
+        request.Content = JsonContent.Create(new { studyMaterialId = materialId, count, title = (string?)null });
+        using var response = await httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task ReviewFlashcardAsync(string accessToken, Guid questionId, string rating, CancellationToken ct = default)
     {
         using var request = Authorized(HttpMethod.Post, $"api/flashcards/{questionId}/review", accessToken);
