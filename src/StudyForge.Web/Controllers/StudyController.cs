@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using StudyForge.Web.Services;
@@ -8,8 +9,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 {
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         ViewBag.DisplayName = HttpContext.Session.GetString("DisplayName") ?? "Student";
         try { return View(await api.GetSubjectsAsync(token, ct)); }
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(Array.Empty<SubjectSummary>()); }
@@ -18,8 +19,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> Subject(Guid id, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (id == Guid.Empty) return NotFound();
 
         try
@@ -48,8 +49,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateSubject(string name, string? description, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
         {
             TempData["Error"] = "Enter a subject name up to 100 characters.";
@@ -65,8 +66,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateMaterial(Guid subjectId, string title, string content, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (subjectId == Guid.Empty || string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 ||
             string.IsNullOrWhiteSpace(content) || content.Length > 100000)
         {
@@ -84,8 +85,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteMaterial(Guid id, Guid subjectId, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { await api.DeleteMaterialAsync(token, id, ct); }
         catch (HttpRequestException) { TempData["Error"] = "Could not delete the material. Check the API connection."; }
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
@@ -97,8 +98,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateSubject(Guid id, string name, string? description, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (id == Guid.Empty || string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
         {
             TempData["Error"] = "Enter a subject name up to 100 characters.";
@@ -114,8 +115,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteSubject(Guid id, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { await api.DeleteSubjectAsync(token, id, ct); TempData["Success"] = "Subject and its study materials were deleted."; }
         catch (HttpRequestException) { TempData["Error"] = "Could not delete this subject. Check the API connection."; return RedirectToAction(nameof(Subject), new { id }); }
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; return RedirectToAction(nameof(Subject), new { id }); }
@@ -126,8 +127,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteQuestionSet(Guid id, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { await api.DeleteQuestionSetAsync(token, id, ct); TempData["Success"] = "Question set deleted."; }
         catch (HttpRequestException) { TempData["Error"] = "Could not delete this question set."; }
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
@@ -136,8 +137,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { return View(await api.GetDashboardAsync(token, ct) ?? new DashboardSummary(0, 0, 0, 0, 0, 0, 0, [])); }
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(new DashboardSummary(0, 0, 0, 0, 0, 0, 0, [])); }
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
@@ -156,8 +157,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateQuestionSet(string title, string questionsJson, CancellationToken ct = default)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 || string.IsNullOrWhiteSpace(questionsJson))
         {
             ViewBag.Error = "Enter a set title and at least one question.";
@@ -235,8 +236,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> QuestionSets(CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { return View(await api.GetQuestionSetsAsync(token, ct)); }
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(Array.Empty<QuestionSetSummary>()); }
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
@@ -244,8 +245,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> TakeTest(Guid id, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try
         {
             var test = await api.StartTestAsync(token, id, ct);
@@ -259,8 +260,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SubmitTest(Guid attemptId, List<TestAnswerInput> answers, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try
         {
             await api.SubmitTestAsync(token, attemptId, answers, ct);
@@ -272,8 +273,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> Results(Guid id, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try
         {
             var result = await api.GetTestResultsAsync(token, id, ct);
@@ -285,8 +286,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
 
     public async Task<IActionResult> Flashcards(CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { return View(await api.GetFlashcardsAsync(token, true, ct) ?? new FlashcardListResponse(0, [])); }
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(new FlashcardListResponse(0, [])); }
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
@@ -296,8 +297,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReviewFlashcard(Guid id, string rating, CancellationToken ct)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         try { await api.ReviewFlashcardAsync(token, id, rating, ct); }
         catch (HttpRequestException) { TempData["Error"] = "Could not save your flashcard review."; }
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
@@ -309,8 +310,8 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> GenerateQuestions(Guid materialId, Guid subjectId, int count = 5, CancellationToken ct = default)
     {
-        var token = HttpContext.Session.GetString("AccessToken");
-        if (string.IsNullOrWhiteSpace(token)) return RedirectToAction("Login", "Account");
+        var token = await GetAccessTokenAsync(ct);
+        if (token is null) return RedirectToAction("Login", "Account");
         if (materialId == Guid.Empty || count is < 1 or > 20)
         {
             TempData["Error"] = "Choose a valid study material and a question count between 1 and 20.";
@@ -325,6 +326,50 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         catch (HttpRequestException) { TempData["Error"] = "AI generation is unavailable. Check the API and AI provider configuration."; }
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Subject), new { id = subjectId });
+    }
+
+
+    private async Task<string?> GetAccessTokenAsync(CancellationToken ct)
+    {
+        var session = HttpContext.Session;
+        var token = session.GetString("AccessToken");
+        if (string.IsNullOrWhiteSpace(token)) return null;
+
+        var expiryValue = session.GetString("AccessTokenExpiresAtUtc");
+        if (DateTime.TryParse(expiryValue, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var expiry) &&
+            expiry > DateTime.UtcNow.AddMinutes(1))
+            return token;
+
+        var refreshToken = session.GetString("RefreshToken");
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            session.Clear();
+            return null;
+        }
+
+        try
+        {
+            var refreshed = await api.RefreshAsync(refreshToken, ct);
+            if (refreshed is null)
+            {
+                session.Clear();
+                return null;
+            }
+
+            session.SetString("AccessToken", refreshed.AccessToken);
+            session.SetString("RefreshToken", refreshed.RefreshToken);
+            session.SetString("AccessTokenExpiresAtUtc", refreshed.AccessTokenExpiresAtUtc.ToString("O"));
+            session.SetString("RefreshTokenExpiresAtUtc", refreshed.RefreshTokenExpiresAtUtc.ToString("O"));
+            session.SetString("DisplayName", refreshed.DisplayName);
+            session.SetString("Email", refreshed.Email);
+            session.SetString("IsAdmin", refreshed.Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase) ? "true" : "false");
+            return refreshed.AccessToken;
+        }
+        catch (ApiRequestException)
+        {
+            session.Clear();
+            return null;
+        }
     }
 
 }
