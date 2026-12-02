@@ -28,7 +28,7 @@ Before running locally, generate and apply the SQLite EF Core migration describe
 
 StudyForge.Web → HTTPS/JSON → StudyForge.API → Application services/contracts → Domain → Infrastructure / EF Core / SQLite.
 
-The web frontend uses a server-side session to hold API access and refresh tokens; tokens are not written into browser local storage. The browser never receives AI provider credentials or JWT signing secrets.
+The web frontend uses a server-side session to hold API access and refresh tokens; it rotates expiring access tokens through the refresh endpoint, and tokens are not written into browser local storage. The browser never receives AI provider credentials or JWT signing secrets.
 
 ## Technology
 
