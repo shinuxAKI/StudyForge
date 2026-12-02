@@ -17,6 +17,9 @@ public sealed class StudyForgeApiClient(HttpClient httpClient)
     public Task<ApiAuthResponse?> RegisterAsync(string displayName, string email, string password, CancellationToken ct = default) =>
         SendAuthAsync("api/auth/register", new { displayName, email, password }, ct);
 
+    public Task<ApiAuthResponse?> RefreshAsync(string refreshToken, CancellationToken ct = default) =>
+        SendAuthAsync("api/auth/refresh", new { refreshToken }, ct);
+
     public async Task LogoutAsync(string refreshToken, CancellationToken ct = default)
     {
         using var response = await httpClient.PostAsJsonAsync("api/auth/logout", new { refreshToken }, ct);
