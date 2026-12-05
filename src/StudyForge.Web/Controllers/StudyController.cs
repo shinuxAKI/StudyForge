@@ -1,3 +1,4 @@
+
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -93,7 +94,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         return RedirectToAction(nameof(Subject), new { id = subjectId });
     }
 
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateSubject(Guid id, string name, string? description, CancellationToken ct)
@@ -143,7 +143,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         catch (HttpRequestException) { ViewBag.Error = "Could not reach the StudyForge API."; return View(new DashboardSummary(0, 0, 0, 0, 0, 0, 0, [])); }
         catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
     }
-
 
     [HttpGet]
     public IActionResult CreateQuestionSet()
@@ -262,13 +261,22 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
     {
         var token = await GetAccessTokenAsync(ct);
         if (token is null) return RedirectToAction("Login", "Account");
+
         try
         {
             await api.SubmitTestAsync(token, attemptId, answers, ct);
             return RedirectToAction(nameof(Results), new { id = attemptId });
         }
-        catch (HttpRequestException) { TempData["Error"] = "Could not submit your test. Check the API connection."; return RedirectToAction(nameof(QuestionSets)); }
-        catch (ApiRequestException) { HttpContext.Session.Clear(); return RedirectToAction("Login", "Account"); }
+        catch (HttpRequestException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(QuestionSets));
+        }
+        catch (ApiRequestException)
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login", "Account");
+        }
     }
 
     public async Task<IActionResult> Results(Guid id, CancellationToken ct)
@@ -305,7 +313,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         return RedirectToAction(nameof(Flashcards));
     }
 
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> GenerateQuestions(Guid materialId, Guid subjectId, int count = 5, CancellationToken ct = default)
@@ -327,7 +334,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
         catch (ApiRequestException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Subject), new { id = subjectId });
     }
-
 
     private async Task<string?> GetAccessTokenAsync(CancellationToken ct)
     {
@@ -375,7 +381,6 @@ public sealed class StudyController(StudyForgeApiClient api) : Controller
             return token;
         }
     }
-
 }
 
 public sealed class ManualQuestionDraft

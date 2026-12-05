@@ -1,3 +1,4 @@
+﻿
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -32,6 +33,7 @@ public static class DependencyInjection
         services.Configure<AiGenerationOptions>(
             configuration.GetSection(AiGenerationOptions.SectionName));
 
+        // AI Practice Generator: Gemini
         services.AddHttpClient<IQuestionGenerationService, AiQuestionGenerationService>(
             (serviceProvider, client) =>
             {
@@ -40,8 +42,14 @@ public static class DependencyInjection
                     .Get<AiGenerationOptions>() ?? new AiGenerationOptions();
 
                 client.Timeout = TimeSpan.FromSeconds(
-                    Math.Clamp(ai.TimeoutSeconds, 5, 120));
+                    Math.Clamp(ai.TimeoutSeconds, 5, 180));
             });
+
+        // StudyForge Assistant: Tavily research + Gemini answers.
+        services.AddHttpClient<AssistantResearchService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(90);
+        });
 
         services.AddIdentityCore<StudyForgeUser>(options =>
         {

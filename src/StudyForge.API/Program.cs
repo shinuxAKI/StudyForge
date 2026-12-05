@@ -7,6 +7,10 @@ using StudyForge.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Always use the database inside the API project directory.
+var databasePath = Path.Combine(builder.Environment.ContentRootPath, "studyforge.db");
+builder.Configuration["ConnectionStrings:StudyForgeDb"] = $"Data Source={databasePath}";
+
 var jwt = builder.Configuration
     .GetSection(JwtOptions.SectionName)
     .Get<JwtOptions>() ?? throw new InvalidOperationException("JWT configuration is missing.");

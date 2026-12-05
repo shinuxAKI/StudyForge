@@ -23,3 +23,11 @@ coverage/
 ## OS
 .DS_Store
 Thumbs.db
+
+## Local databases and backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*Database-Backup*/

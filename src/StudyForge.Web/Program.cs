@@ -12,10 +12,17 @@ builder.Services.AddSession(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "https://localhost:7165/";
+
 builder.Services.AddHttpClient<StudyForgeApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+builder.Services.AddHttpClient("StudyForgeAssistant", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(90);
 });
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())

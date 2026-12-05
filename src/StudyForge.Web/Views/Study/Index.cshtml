@@ -1,7 +1,5 @@
 @model IReadOnlyList<StudyForge.Web.Services.SubjectSummary>
-@{
-    ViewData["Title"] = "My workspace";
-}
+@{ ViewData["Title"] = "My workspace"; }
 <div class="container py-5">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div><span class="eyebrow">YOUR LEARNING SPACE</span><h1 class="fw-bold mt-2">Welcome, @ViewBag.DisplayName</h1><p class="text-secondary mb-0">Choose a subject to open your notes and build your study routine.</p></div>
@@ -15,7 +13,7 @@
                 <form asp-action="CreateSubject" method="post">
                     <div class="mb-3"><label class="form-label" for="name">Subject name</label><input class="form-control" id="name" name="name" maxlength="100" required /></div>
                     <div class="mb-3"><label class="form-label" for="description">Description <span class="text-secondary">(optional)</span></label><textarea class="form-control" id="description" name="description" rows="3" maxlength="500"></textarea></div>
-                    <button class="btn btn-primary w-100" type="submit">Create subject</button>
+                    <button class="btn btn-primary w-100">Create subject</button>
                 </form>
             </div>
         </div>
@@ -27,9 +25,8 @@
                 } else {
                     <div class="row g-3">
                         @foreach (var subject in Model) {
-                            var subjectUrl = Url.Action("Subject", "Study", new { id = subject.Id });
                             <div class="col-md-6">
-                                <a href="@subjectUrl" class="subject-tile d-block h-100 text-decoration-none" aria-label="Open @subject.Name subject workspace">
+                                <a class="subject-tile d-block h-100 text-decoration-none" asp-action="Subject" asp-route-id="@subject.Id">
                                     <div class="d-flex align-items-start justify-content-between gap-2"><div><span class="eyebrow">SUBJECT</span><h5 class="fw-bold mt-2 mb-1">@subject.Name</h5></div><span class="feature-icon">↗</span></div>
                                     <p class="small text-secondary mb-0">@(string.IsNullOrWhiteSpace(subject.Description) ? "Open this subject and add your first study notes." : subject.Description)</p>
                                     <span class="small fw-semibold mt-3 d-inline-block">Open workspace →</span>

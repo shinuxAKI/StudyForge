@@ -1,0 +1,225 @@
+
+@{
+    ViewData["Title"] = "AI Assistant";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-9">
+            <div class="mb-4">
+                <span class="badge bg-primary-subtle text-primary mb-2">STUDYFORGE AI</span>
+                <h1 class="fw-bold">Your Study Assistant</h1>
+                <p class="text-secondary">Ask questions, explore topics, and discover reliable learning resources.</p>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white p-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                             style="width:42px;height:42px;">AI</div>
+                        <div>
+                            <strong>StudyForge Assistant</strong>
+                            <div class="small text-success">Ready to help</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chatMessages" class="p-4" style="height:450px;overflow-y:auto;">
+                    <div class="d-flex mb-3">
+                        <div class="bg-light rounded-3 p-3" style="max-width:85%;">
+                            Hey! 👋 I'm your StudyForge Assistant.
+
+                            <br /><br />
+                            I can explain difficult topics, help you study, answer questions, and research information from the web with sources.
+                            <br /><br />
+                            What would you like to learn today?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top p-3">
+                    <div class="mb-3">
+                        <div class="small fw-semibold text-secondary mb-2">QUICK QUESTIONS</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-prompt"
+                                    data-prompt="Explain photosynthesis in simple terms.">
+                                🌱 Explain photosynthesis
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-prompt"
+                                    data-prompt="Give me five effective study techniques and explain how to use them.">
+                                📚 Study techniques
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-prompt"
+                                    data-prompt="Explain how artificial intelligence works for a beginner.">
+                                🤖 How AI works
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-prompt"
+                                    data-prompt="Give me a short quiz about basic science with answers and explanations.">
+                                🧠 Science quiz
+                            </button>
+                        </div>
+                    </div>
+
+                    @Html.AntiForgeryToken()
+
+                    <form id="chatForm">
+                        <div class="input-group">
+                            <textarea id="messageInput" class="form-control"
+                                      rows="2" maxlength="2000"
+                                      placeholder="Ask me anything..."></textarea>
+                            <button id="sendButton" class="btn btn-primary px-4" type="submit">
+                                Send
+                            </button>
+                        </div>
+                    </form>
+                    <div class="small text-secondary mt-2">
+                        Research answers may take a little longer. Always verify important information using the linked sources.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("messageInput");
+    const messages = document.getElementById("chatMessages");
+    const sendButton = document.getElementById("sendButton");
+    const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+    let busy = false;
+
+    function scrollToBottom() {
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addMessage(text, isUser) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `d-flex mb-3 ${isUser ? "justify-content-end" : ""}`;
+
+        const bubble = document.createElement("div");
+        bubble.className = isUser
+            ? "bg-primary text-white rounded-3 p-3"
+            : "bg-light rounded-3 p-3";
+        bubble.style.maxWidth = "85%";
+        bubble.style.whiteSpace = "pre-wrap";
+        bubble.textContent = text;
+
+        wrapper.appendChild(bubble);
+        messages.appendChild(wrapper);
+        scrollToBottom();
+
+        return bubble;
+    }
+
+    function addSources(parent, sources) {
+        if (!Array.isArray(sources) || sources.length === 0) return;
+
+        const section = document.createElement("div");
+        section.className = "mt-3 pt-3 border-top";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "📚 Research sources";
+        section.appendChild(heading);
+
+        const list = document.createElement("ol");
+        list.className = "small mt-2 mb-0";
+
+        sources.forEach(source => {
+            try {
+                const url = new URL(source.url);
+                if (url.protocol !== "https:" && url.protocol !== "http:") return;
+
+                const item = document.createElement("li");
+                item.className = "mb-1";
+
+                const link = document.createElement("a");
+                link.href = url.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = source.title || url.hostname;
+
+                item.appendChild(link);
+                list.appendChild(item);
+            } catch {
+                // Ignore invalid source URLs.
+            }
+        });
+
+        if (list.children.length > 0) {
+            section.appendChild(list);
+            parent.appendChild(section);
+        }
+    }
+
+    async function sendMessage(message) {
+        if (busy || !message.trim()) return;
+
+        busy = true;
+        sendButton.disabled = true;
+        input.disabled = true;
+
+        addMessage(message, true);
+
+        const responseBubble = addMessage("Researching your question... Please wait.", false);
+
+        try {
+            const body = new URLSearchParams();
+            body.append("message", message);
+
+            const response = await fetch("@Url.Action("Chat", "Assistant")", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "RequestVerificationToken": token
+                },
+                body: body.toString()
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Something went wrong. Please try again.");
+            }
+
+            responseBubble.textContent = data.answer || "I couldn't generate an answer.";
+            addSources(responseBubble, data.sources);
+        } catch (error) {
+            responseBubble.textContent = "Sorry! " + error.message;
+        } finally {
+            busy = false;
+            sendButton.disabled = false;
+            input.disabled = false;
+            input.focus();
+            scrollToBottom();
+        }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        input.value = "";
+        sendMessage(message);
+    });
+
+    document.querySelectorAll(".quick-prompt").forEach(button => {
+        button.addEventListener("click", () => {
+            sendMessage(button.dataset.prompt || "");
+        });
+    });
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            form.requestSubmit();
+        }
+    });
+})();
+</script>
+}
